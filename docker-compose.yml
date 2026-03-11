@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: ./server_app
+    container_name: mtls-server
+    volumes:
+      - ./certs:/certs:ro
+    networks:
+      - mtls-net
+    ports:
+      - "8443:8443"
+
+  client:
+    build:
+      context: ./client_app
+    container_name: mtls-client
+    environment:
+      - SERVER_URL=https://server:8443
+      - CERTS_DIR=/certs
+    volumes:
+      - ./certs:/certs:ro
+    networks:
+      - mtls-net
+    ports:
+      - "8000:8000"
+    depends_on:
+      - server
+
+networks:
+  mtls-net:
+    driver: bridge
+
